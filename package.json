@@ -1,0 +1,13 @@
+{
+  "name": "railways-bus-booking-system",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Flask + SQLite3 backend for Railways & Bus Booking System",
+  "scripts": {
+    "dev": "python3 preview_server.py",
+    "build": "python3 -m py_compile backend/app.py preview_server.py && rm -rf backend/__pycache__ __pycache__",
+    "lint": "python3 -m py_compile backend/app.py preview_server.py && rm -rf backend/__pycache__ __pycache__",
+    "start": "python3 backend/app.py"
+  },
+  "dependencies": {}
+}

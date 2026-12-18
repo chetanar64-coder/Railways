@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings · RailConnect</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #d8dee6;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --green-ink: #166534;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --red-ink: #991b1b;
+      --radius: 10px;
+      --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .user-label {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-muted);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+    }
+
+    .page-header {
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0 0 4px;
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-controls select {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-muted);
+    }
+
+    .pnr-link {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .pnr-link:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-text {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .status-text {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-confirmed {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .status-cancelled {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .empty-state {
+      padding: 36px 12px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="search.html">RailConnect</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="search.html">Search Trains</a>
+        <a href="my-bookings.html" class="active">My Bookings</a>
+        <a href="ticket.html">Ticket / PNR</a>
+        <a href="admin.html" id="nav-admin" class="hidden">Admin</a>
+      </nav>
+      <div class="topbar-actions">
+        <span id="nav-user" class="user-label"></span>
+        <button type="button" id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1 class="page-title">My Train Bookings</h1>
+      <p class="page-subtitle">View your previous and upcoming reservations, check boarding passes, or cancel active tickets.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="my-bookings-heading">
+      <div class="section-head">
+        <h2 id="my-bookings-heading" class="section-title">Booking History</h2>
+        <div class="table-controls">
+          <select id="status-filter" aria-label="Filter bookings by status">
+            <option value="">All Statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button type="button" id="refresh-btn" class="btn btn-outline">Refresh</button>
+          <a href="search.html" class="btn btn-primary">Book New Ticket</a>
+        </div>
+      </div>
+
+      <div id="bookings-alert" class="alert alert-error hidden" role="alert"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>Passenger</th>
+              <th>Train Route</th>
+              <th>Travel Date</th>
+              <th>Seat</th>
+              <th>Fare</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody">
+            <tr>
+              <td colspan="8" class="empty-state">Loading your bookings...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE =
+      window.location.protocol === "file:" ||
+      ((window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+        window.location.port &&
+        window.location.port !== "5000")
+        ? "http://127.0.0.1:5000"
+        : "";
+
+    const userId = sessionStorage.getItem("user_id");
+    const userName = sessionStorage.getItem("name");
+    const userRole = sessionStorage.getItem("role");
+
+    if (!userId || !userName) {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("nav-user").textContent = userName + " · " + (userRole || "Passenger");
+    if (userRole === "Admin") {
+      document.getElementById("nav-admin").classList.remove("hidden");
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    const bookingsAlert = document.getElementById("bookings-alert");
+    const bookingsTbody = document.getElementById("bookings-tbody");
+    const statusFilter = document.getElementById("status-filter");
+
+    let myBookings = [];
+
+    function formatStation(name, code) {
+      return code ? name + " (" + code + ")" : name;
+    }
+
+    async function loadMyBookings() {
+      bookingsAlert.classList.add("hidden");
+      try {
+        const res = await fetch(API_BASE + "/api/users/" + encodeURIComponent(userId) + "/bookings");
+        const data = await res.json();
+        if (!res.ok) {
+          bookingsAlert.textContent = data.error || "Could not load your bookings.";
+          bookingsAlert.classList.remove("hidden");
+          return;
+        }
+        myBookings = Array.isArray(data) ? data : [];
+        renderBookings();
+      } catch (_err) {
+        bookingsAlert.textContent = "Unable to connect to the server. Confirm backend/app.py is running.";
+        bookingsAlert.classList.remove("hidden");
+        bookingsTbody.innerHTML = "";
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 8;
+        td.className = "empty-state";
+        td.textContent = "Server unreachable.";
+        tr.appendChild(td);
+        bookingsTbody.appendChild(tr);
+      }
+    }
+
+    function renderBookings() {
+      const filterVal = statusFilter.value;
+      const filtered = filterVal ? myBookings.filter((b) => b.status === filterVal) : myBookings;
+
+      bookingsTbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 8;
+        td.className = "empty-state";
+        td.textContent = myBookings.length === 0
+          ? "You have no bookings yet. Search for a train to book your first seat."
+          : "No bookings match the selected status filter.";
+        tr.appendChild(td);
+        bookingsTbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((b) => {
+        const tr = document.createElement("tr");
+
+        const tdPnr = document.createElement("td");
+        const pnrLink = document.createElement("a");
+        pnrLink.className = "pnr-link";
+        pnrLink.href = "ticket.html?pnr=" + encodeURIComponent(b.pnr_number);
+        pnrLink.textContent = b.pnr_number;
+        tdPnr.appendChild(pnrLink);
+
+        const tdPassenger = document.createElement("td");
+        tdPassenger.textContent = b.passenger_name || b.user_name;
+        const paxMeta = [];
+        if (b.passenger_age) paxMeta.push(b.passenger_age + " yrs");
+        if (b.passenger_gender) paxMeta.push(b.passenger_gender);
+        if (paxMeta.length > 0) {
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "sub-text";
+          metaSpan.textContent = paxMeta.join(" · ");
+          tdPassenger.appendChild(metaSpan);
+        }
+
+        const tdRoute = document.createElement("td");
+        tdRoute.textContent = formatStation(b.source, b.source_code) + " → " + formatStation(b.destination, b.destination_code);
+        const depSpan = document.createElement("span");
+        depSpan.className = "sub-text";
+        depSpan.textContent = "Train · Departs " + b.departure_time;
+        tdRoute.appendChild(depSpan);
+
+        const tdDate = document.createElement("td");
+        tdDate.className = "mono";
+        tdDate.textContent = b.travel_date || "—";
+
+        const tdSeat = document.createElement("td");
+        tdSeat.className = "mono";
+        tdSeat.textContent = b.seat_number;
+
+        const tdFare = document.createElement("td");
+        tdFare.className = "mono";
+        tdFare.textContent = "₹" + Number(b.fare).toFixed(2);
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "status-text " + (b.status === "Confirmed" ? "status-confirmed" : "status-cancelled");
+        badge.textContent = b.status;
+        tdStatus.appendChild(badge);
+
+        const tdAction = document.createElement("td");
+        const viewLink = document.createElement("a");
+        viewLink.className = "btn btn-outline";
+        viewLink.href = "ticket.html?pnr=" + encodeURIComponent(b.pnr_number);
+        viewLink.textContent = "View Ticket";
+        tdAction.appendChild(viewLink);
+
+        tr.appendChild(tdPnr);
+        tr.appendChild(tdPassenger);
+        tr.appendChild(tdRoute);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdSeat);
+        tr.appendChild(tdFare);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdAction);
+        bookingsTbody.appendChild(tr);
+      });
+    }
+
+    statusFilter.addEventListener("change", renderBookings);
+    document.getElementById("refresh-btn").addEventListener("click", loadMyBookings);
+
+    loadMyBookings();
+  </script>
+</body>
+</html>

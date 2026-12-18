@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard · RailConnect</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #d8dee6;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --green-ink: #166534;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --red-ink: #991b1b;
+      --radius: 10px;
+      --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .user-label {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 0.875rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Page Shell */
+    .container {
+      max-width: 1200px;
+      margin: 28px auto 56px;
+      padding: 0 20px;
+    }
+
+    .page-header {
+      margin-bottom: 22px;
+    }
+
+    .page-title {
+      margin: 0 0 4px;
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Metric Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .metric-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Main Grid */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .alert-success {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    /* Table */
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .table-controls select {
+      min-height: 40px;
+      width: auto;
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-muted);
+    }
+
+    .pnr-link {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .pnr-link:hover {
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-text {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .status-text {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-confirmed {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .status-cancelled {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .empty-state {
+      padding: 32px 12px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .metrics-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="admin.html">RailConnect</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="admin.html" class="active">Admin</a>
+        <a href="search.html">Search Trains</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="ticket.html">Ticket / PNR</a>
+      </nav>
+      <div class="topbar-actions">
+        <span id="nav-user" class="user-label"></span>
+        <button type="button" id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="access-denied" class="panel hidden">
+      <h1 class="page-title">Admin Access Required</h1>
+      <p class="page-subtitle" style="margin-bottom: 18px;">Your account is signed in as a Passenger. Sign in with an Admin account to manage routes and view system-wide bookings.</p>
+      <a href="search.html" class="btn btn-primary">Go to Seat Search</a>
+    </div>
+
+    <div id="admin-content" class="hidden">
+      <div class="page-header">
+        <h1 class="page-title">Admin Operations Dashboard</h1>
+        <p class="page-subtitle">Publish new train routes with IRCTC station codes and 20 auto-generated seats (S1–S20), and monitor all bookings in real time.</p>
+      </div>
+
+      <section class="metrics-strip" aria-label="System summary">
+        <div class="metric-box">
+          <div class="metric-label">Active Routes</div>
+          <div class="metric-value" id="stat-routes">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Total Bookings</div>
+          <div class="metric-value" id="stat-total">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Confirmed</div>
+          <div class="metric-value" id="stat-confirmed">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Cancelled</div>
+          <div class="metric-value" id="stat-cancelled">0</div>
+        </div>
+      </section>
+
+      <div class="admin-grid">
+        <!-- Add Route Form -->
+        <section class="panel" aria-labelledby="add-route-heading">
+          <div class="section-head">
+            <h2 id="add-route-heading" class="section-title">Add New Route</h2>
+          </div>
+
+          <div id="route-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+          <form id="route-form" novalidate>
+            <div class="form-group">
+              <label for="route-source">From Station</label>
+              <input type="text" id="route-source" name="source" placeholder="e.g. Bengaluru" required />
+            </div>
+
+            <div class="form-group">
+              <label for="route-source-code">From Station Code (IRCTC)</label>
+              <input type="text" id="route-source-code" name="source_code" placeholder="e.g. SBC (auto-detected if blank)" maxlength="5" style="text-transform: uppercase;" />
+            </div>
+
+            <div class="form-group">
+              <label for="route-destination">To Station</label>
+              <input type="text" id="route-destination" name="destination" placeholder="e.g. Shivamogga" required />
+            </div>
+
+            <div class="form-group">
+              <label for="route-destination-code">To Station Code (IRCTC)</label>
+              <input type="text" id="route-destination-code" name="destination_code" placeholder="e.g. SMET (auto-detected if blank)" maxlength="5" style="text-transform: uppercase;" />
+            </div>
+
+            <div class="form-group">
+              <label for="route-time">Departure Time</label>
+              <input type="text" id="route-time" name="departure_time" placeholder="e.g. 07:15 AM" required />
+            </div>
+
+            <div class="form-group">
+              <label for="route-fare">Fare (₹)</label>
+              <input type="number" id="route-fare" name="fare" min="1" step="0.01" placeholder="450" required />
+            </div>
+
+            <div class="form-group">
+              <label>Running Days</label>
+              <div id="running-days-group" style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px;">
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Mon" checked /> Mon</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Tue" checked /> Tue</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Wed" checked /> Wed</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Thu" checked /> Thu</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Fri" checked /> Fri</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Sat" checked /> Sat</label>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-weight: 500; margin: 0;"><input type="checkbox" name="running_days" value="Sun" checked /> Sun</label>
+              </div>
+            </div>
+
+            <button type="submit" id="route-submit" class="btn btn-primary btn-full">Create Route &amp; 20 Seats</button>
+          </form>
+        </section>
+
+        <!-- Live Bookings Table -->
+        <section class="panel" aria-labelledby="bookings-heading">
+          <div class="section-head">
+            <h2 id="bookings-heading" class="section-title">System Bookings</h2>
+            <div class="table-controls">
+              <select id="status-filter" aria-label="Filter bookings by status">
+                <option value="">All Statuses</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button type="button" id="refresh-btn" class="btn btn-outline">Refresh</button>
+            </div>
+          </div>
+
+          <div id="bookings-alert" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PNR</th>
+                  <th>Passenger</th>
+                  <th>Route</th>
+                  <th>Seat</th>
+                  <th>Fare</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody">
+                <tr>
+                  <td colspan="6" class="empty-state">Loading bookings...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE =
+      window.location.protocol === "file:" ||
+      ((window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+        window.location.port &&
+        window.location.port !== "5000")
+        ? "http://127.0.0.1:5000"
+        : "";
+
+    const userId = sessionStorage.getItem("user_id");
+    const userName = sessionStorage.getItem("name");
+    const userRole = sessionStorage.getItem("role");
+
+    if (!userId || !userName) {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("nav-user").textContent = userName + " · " + (userRole || "");
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    const routeAlert = document.getElementById("route-alert");
+    const bookingsAlert = document.getElementById("bookings-alert");
+    const bookingsTbody = document.getElementById("bookings-tbody");
+    const statusFilter = document.getElementById("status-filter");
+
+    let allBookings = [];
+
+    function showRouteAlert(msg, type) {
+      routeAlert.textContent = msg;
+      routeAlert.className = "alert " + (type === "success" ? "alert-success" : "alert-error");
+    }
+
+    function clearRouteAlert() {
+      routeAlert.textContent = "";
+      routeAlert.className = "alert hidden";
+    }
+
+    async function loadRouteStats() {
+      try {
+        const res = await fetch(API_BASE + "/api/routes");
+        if (!res.ok) return;
+        const routes = await res.json();
+        document.getElementById("stat-routes").textContent = String(Array.isArray(routes) ? routes.length : 0);
+      } catch (_err) {
+        // Handled by bookings alert if API is offline
+      }
+    }
+
+    async function loadBookings() {
+      bookingsAlert.classList.add("hidden");
+      try {
+        const res = await fetch(API_BASE + "/api/admin/bookings", {
+          headers: { "X-User-Id": sessionStorage.getItem("user_id") || "" }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          bookingsAlert.textContent = data.error || "Failed to load bookings.";
+          bookingsAlert.classList.remove("hidden");
+          return;
+        }
+        allBookings = Array.isArray(data) ? data : [];
+        updateStats();
+        renderBookings();
+      } catch (_err) {
+        bookingsAlert.textContent = "Unable to connect to the server. Confirm backend/app.py is running on port 5000.";
+        bookingsAlert.classList.remove("hidden");
+        bookingsTbody.innerHTML = "";
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "empty-state";
+        td.textContent = "Server unreachable.";
+        tr.appendChild(td);
+        bookingsTbody.appendChild(tr);
+      }
+    }
+
+    function updateStats() {
+      const confirmed = allBookings.filter((b) => b.status === "Confirmed").length;
+      const cancelled = allBookings.filter((b) => b.status === "Cancelled").length;
+      document.getElementById("stat-total").textContent = String(allBookings.length);
+      document.getElementById("stat-confirmed").textContent = String(confirmed);
+      document.getElementById("stat-cancelled").textContent = String(cancelled);
+    }
+
+    function renderBookings() {
+      const filterVal = statusFilter.value;
+      const filtered = filterVal ? allBookings.filter((b) => b.status === filterVal) : allBookings;
+
+      bookingsTbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "empty-state";
+        td.textContent = allBookings.length === 0
+          ? "No bookings recorded yet."
+          : "No bookings match the selected status filter.";
+        tr.appendChild(td);
+        bookingsTbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach((b) => {
+        const tr = document.createElement("tr");
+
+        const tdPnr = document.createElement("td");
+        const pnrLink = document.createElement("a");
+        pnrLink.className = "pnr-link";
+        pnrLink.href = "ticket.html?pnr=" + encodeURIComponent(b.pnr_number);
+        pnrLink.textContent = b.pnr_number;
+        tdPnr.appendChild(pnrLink);
+
+        const tdPassenger = document.createElement("td");
+        tdPassenger.textContent = b.passenger_name || b.user_name;
+        const paxMeta = [];
+        if (b.passenger_age) paxMeta.push(b.passenger_age + " yrs");
+        if (b.passenger_gender) paxMeta.push(b.passenger_gender);
+        if (paxMeta.length > 0) {
+          const metaSpan = document.createElement("span");
+          metaSpan.className = "sub-text";
+          metaSpan.textContent = paxMeta.join(" · ");
+          tdPassenger.appendChild(metaSpan);
+        } else if (b.user_email) {
+          const emailSpan = document.createElement("span");
+          emailSpan.className = "sub-text";
+          emailSpan.textContent = b.user_email;
+          tdPassenger.appendChild(emailSpan);
+        }
+
+        const tdRoute = document.createElement("td");
+        const srcLabel = b.source_code ? b.source + " (" + b.source_code + ")" : b.source;
+        const dstLabel = b.destination_code ? b.destination + " (" + b.destination_code + ")" : b.destination;
+        tdRoute.textContent = srcLabel + " → " + dstLabel;
+        const routeMeta = document.createElement("span");
+        routeMeta.className = "sub-text";
+        const datePart = b.travel_date ? " · " + b.travel_date : "";
+        routeMeta.textContent = "Train" + datePart + " · " + b.departure_time;
+        tdRoute.appendChild(routeMeta);
+
+        const tdSeat = document.createElement("td");
+        tdSeat.className = "mono";
+        tdSeat.textContent = b.seat_number;
+
+        const tdFare = document.createElement("td");
+        tdFare.className = "mono";
+        tdFare.textContent = "₹" + Number(b.fare).toFixed(2);
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "status-text " + (b.status === "Confirmed" ? "status-confirmed" : "status-cancelled");
+        badge.textContent = b.status;
+        tdStatus.appendChild(badge);
+
+        tr.appendChild(tdPnr);
+        tr.appendChild(tdPassenger);
+        tr.appendChild(tdRoute);
+        tr.appendChild(tdSeat);
+        tr.appendChild(tdFare);
+        tr.appendChild(tdStatus);
+        bookingsTbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("route-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearRouteAlert();
+
+      const source = document.getElementById("route-source").value.trim();
+      const source_code = document.getElementById("route-source-code").value.trim().toUpperCase();
+      const destination = document.getElementById("route-destination").value.trim();
+      const destination_code = document.getElementById("route-destination-code").value.trim().toUpperCase();
+      const departure_time = document.getElementById("route-time").value.trim();
+      const fare = parseFloat(document.getElementById("route-fare").value);
+      const running_days = Array.from(document.querySelectorAll('input[name="running_days"]:checked')).map((el) => el.value);
+
+      if (!source || !destination || !departure_time || isNaN(fare) || fare <= 0) {
+        showRouteAlert("Please complete all fields with a valid positive fare.", "error");
+        return;
+      }
+      if (running_days.length === 0) {
+        showRouteAlert("Please select at least one running day.", "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("route-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating Route...";
+
+      try {
+        const res = await fetch(API_BASE + "/api/admin/routes", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Id": sessionStorage.getItem("user_id") || ""
+          },
+          body: JSON.stringify({
+            transport_type: "Train",
+            source,
+            source_code,
+            destination,
+            destination_code,
+            departure_time,
+            fare,
+            running_days
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showRouteAlert(data.error || "Could not add route.", "error");
+          return;
+        }
+
+        showRouteAlert(
+          "Train route #" + data.route_id + " (" + data.source + " [" + data.source_code + "] → " + data.destination + " [" + data.destination_code + "]) created with " + data.seats_created + " seats (S1–S20).",
+          "success"
+        );
+        document.getElementById("route-form").reset();
+        loadRouteStats();
+      } catch (_err) {
+        showRouteAlert("Unable to reach server while adding route.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Create Route & 20 Seats";
+      }
+    });
+
+    statusFilter.addEventListener("change", renderBookings);
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      loadRouteStats();
+      loadBookings();
+    });
+
+    if (userRole !== "Admin") {
+      document.getElementById("access-denied").classList.remove("hidden");
+    } else {
+      document.getElementById("admin-content").classList.remove("hidden");
+      loadRouteStats();
+      loadBookings();
+    }
+  </script>
+</body>
+</html>

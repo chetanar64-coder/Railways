@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket &amp; PNR Status · RailConnect</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #d8dee6;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --green-ink: #166534;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --red-ink: #991b1b;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --radius: 10px;
+      --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .user-label {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 0.875rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 780px;
+      margin: 32px auto 56px;
+      padding: 0 20px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.625rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0 0 22px;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    /* PNR Lookup Bar */
+    .lookup-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .lookup-bar input {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .alert-success {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    /* Boarding Pass Card */
+    .ticket-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .ticket-header {
+      padding: 24px 28px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pnr-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .pnr-value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .status-confirmed {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .status-cancelled {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .ticket-route-band {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .route-cities {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .route-service {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .seat-callout {
+      text-align: right;
+    }
+
+    .seat-callout-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .seat-callout-num {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ticket-grid {
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .detail-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .ticket-actions {
+      padding: 20px 28px;
+      background: var(--surface-muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-cancel-bar {
+      width: 100%;
+      padding-top: 14px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-cancel-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--red-ink);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .lookup-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .ticket-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .seat-callout {
+        text-align: left;
+      }
+    }
+
+    @media print {
+      .topbar,
+      .lookup-bar,
+      .ticket-actions,
+      .page-subtitle {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .ticket-card {
+        border: 1px solid #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="search.html">RailConnect</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="search.html">Search Trains</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="ticket.html" class="active">Ticket / PNR</a>
+        <a href="admin.html" id="nav-admin" class="hidden">Admin</a>
+      </nav>
+      <div class="topbar-actions">
+        <span id="nav-user" class="user-label hidden"></span>
+        <button type="button" id="logout-btn" class="btn btn-outline hidden">Logout</button>
+        <a href="index.html" id="signin-link" class="btn btn-outline hidden">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Boarding Pass &amp; PNR Lookup</h1>
+    <p class="page-subtitle">View your confirmed ticket details or cancel an active booking to release the seat.</p>
+
+    <form id="pnr-form" class="lookup-bar">
+      <input type="text" id="pnr-input" placeholder="Enter 8-character PNR" maxlength="12" aria-label="PNR Number" required />
+      <button type="submit" id="lookup-btn" class="btn btn-primary">Lookup PNR</button>
+    </form>
+
+    <div id="ticket-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <article id="ticket-card" class="ticket-card hidden" aria-label="Ticket Details">
+      <div class="ticket-header">
+        <div>
+          <div class="pnr-label">PNR Number</div>
+          <div id="t-pnr" class="pnr-value"></div>
+        </div>
+        <span id="t-status" class="status-badge"></span>
+      </div>
+
+      <div class="ticket-route-band">
+        <div>
+          <div id="t-route" class="route-cities"></div>
+          <div id="t-service" class="route-service"></div>
+        </div>
+        <div class="seat-callout">
+          <div class="seat-callout-label">Assigned Seat</div>
+          <div id="t-seat" class="seat-callout-num"></div>
+        </div>
+      </div>
+
+      <div class="ticket-grid">
+        <div>
+          <div class="detail-label">Passenger Name</div>
+          <div id="t-passenger" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Age &amp; Gender</div>
+          <div id="t-age-gender" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Travel Date</div>
+          <div id="t-travel-date" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Departure Time</div>
+          <div id="t-departure" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Total Fare</div>
+          <div id="t-fare" class="detail-value" style="font-family: var(--font-mono);"></div>
+        </div>
+        <div>
+          <div class="detail-label">UPI Payment</div>
+          <div id="t-payment" class="detail-value"></div>
+        </div>
+      </div>
+
+      <div class="ticket-actions">
+        <div class="action-group">
+          <a href="search.html" class="btn btn-outline" style="min-height: 44px;">Book Another Seat</a>
+          <button type="button" id="print-btn" class="btn btn-outline" style="min-height: 44px;">Print Ticket</button>
+        </div>
+        <button type="button" id="cancel-trigger-btn" class="btn btn-danger hidden">Cancel Ticket</button>
+
+        <div id="confirm-cancel-bar" class="confirm-cancel-bar hidden">
+          <span class="confirm-cancel-text">Cancel this ticket and release the seat for other passengers?</span>
+          <div class="action-group">
+            <button type="button" id="cancel-dismiss-btn" class="btn btn-outline" style="min-height: 44px;">Keep Ticket</button>
+            <button type="button" id="cancel-confirm-btn" class="btn btn-danger" style="min-height: 44px;">Confirm Cancellation</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const API_BASE =
+      window.location.protocol === "file:" ||
+      ((window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+        window.location.port &&
+        window.location.port !== "5000")
+        ? "http://127.0.0.1:5000"
+        : "";
+
+    const navUser = document.getElementById("nav-user");
+    const navAdmin = document.getElementById("nav-admin");
+    const logoutBtn = document.getElementById("logout-btn");
+    const signinLink = document.getElementById("signin-link");
+
+    const pnrForm = document.getElementById("pnr-form");
+    const pnrInput = document.getElementById("pnr-input");
+    const ticketAlert = document.getElementById("ticket-alert");
+    const ticketCard = document.getElementById("ticket-card");
+    const cancelTriggerBtn = document.getElementById("cancel-trigger-btn");
+    const confirmCancelBar = document.getElementById("confirm-cancel-bar");
+    const cancelDismissBtn = document.getElementById("cancel-dismiss-btn");
+    const cancelConfirmBtn = document.getElementById("cancel-confirm-btn");
+
+    let currentPnr = "";
+
+    function syncNavbar() {
+      const name = sessionStorage.getItem("name");
+      const role = sessionStorage.getItem("role");
+      if (name) {
+        navUser.textContent = name + " · " + (role || "Passenger");
+        navUser.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        signinLink.classList.add("hidden");
+        navAdmin.classList.toggle("hidden", role !== "Admin");
+      } else {
+        navUser.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        signinLink.classList.remove("hidden");
+        navAdmin.classList.add("hidden");
+      }
+    }
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    function showAlert(msg, type) {
+      ticketAlert.textContent = msg;
+      ticketAlert.className = "alert " + (type === "success" ? "alert-success" : "alert-error");
+    }
+
+    function clearAlert() {
+      ticketAlert.textContent = "";
+      ticketAlert.className = "alert hidden";
+    }
+
+    function formatStation(name, code) {
+      return code ? name + " (" + code + ")" : name;
+    }
+
+    function renderTicket(booking) {
+      currentPnr = booking.pnr_number;
+      document.getElementById("t-pnr").textContent = booking.pnr_number;
+      document.getElementById("t-route").textContent =
+        formatStation(booking.source, booking.source_code) + " → " + formatStation(booking.destination, booking.destination_code);
+      document.getElementById("t-service").textContent = "Train Service · Route #" + booking.route_id;
+      document.getElementById("t-seat").textContent = booking.seat_number;
+      document.getElementById("t-passenger").textContent = booking.passenger_name || booking.user_name;
+      const ageGenderParts = [];
+      if (booking.passenger_age) ageGenderParts.push(booking.passenger_age + " yrs");
+      if (booking.passenger_gender) ageGenderParts.push(booking.passenger_gender);
+      document.getElementById("t-age-gender").textContent = ageGenderParts.length ? ageGenderParts.join(" · ") : "—";
+      document.getElementById("t-travel-date").textContent = booking.travel_date || "—";
+      document.getElementById("t-departure").textContent = booking.departure_time;
+      document.getElementById("t-fare").textContent = "₹" + Number(booking.fare).toFixed(2);
+      const payStatus = booking.payment_status || "PENDING";
+      const payText = payStatus === "PAID" && booking.payment_utr
+        ? "PAID (UTR: " + booking.payment_utr + ")"
+        : payStatus;
+      const payEl = document.getElementById("t-payment");
+      payEl.textContent = payText;
+      payEl.style.color = payStatus === "PAID" ? "#059669" : "#b45309";
+      payEl.style.fontWeight = "700";
+
+      const statusEl = document.getElementById("t-status");
+      const isConfirmed = booking.status === "Confirmed" && payStatus === "PAID";
+      statusEl.textContent = isConfirmed ? "Confirmed" : (booking.status === "Cancelled" ? "Cancelled" : "Payment " + payStatus);
+      statusEl.className = "status-badge " + (isConfirmed ? "status-confirmed" : "status-cancelled");
+      if (booking.status === "Confirmed" && payStatus !== "PAID") {
+        showAlert("UPI payment is " + payStatus + ". This ticket is NOT confirmed until real payment is verified.", "error");
+      }
+
+      confirmCancelBar.classList.add("hidden");
+      cancelTriggerBtn.classList.toggle("hidden", !isConfirmed);
+      ticketCard.classList.remove("hidden");
+    }
+
+    async function fetchTicket(pnr) {
+      const cleanPnr = pnr.trim().toUpperCase();
+      if (!cleanPnr) return;
+
+      clearAlert();
+      pnrInput.value = cleanPnr;
+      const lookupBtn = document.getElementById("lookup-btn");
+      lookupBtn.disabled = true;
+      lookupBtn.textContent = "Loading...";
+
+      try {
+        const res = await fetch(API_BASE + "/api/bookings/" + encodeURIComponent(cleanPnr));
+        const data = await res.json();
+
+        if (!res.ok) {
+          ticketCard.classList.add("hidden");
+          showAlert(data.error || "No booking found for PNR " + cleanPnr + ".", "error");
+          return;
+        }
+
+        try {
+          const newUrl = window.location.pathname + "?pnr=" + encodeURIComponent(cleanPnr);
+          window.history.replaceState({}, "", newUrl);
+        } catch (e) {}
+        renderTicket(data);
+      } catch (_err) {
+        ticketCard.classList.add("hidden");
+        showAlert("Unable to reach the server. Confirm backend/app.py is running on port 5000.", "error");
+      } finally {
+        lookupBtn.disabled = false;
+        lookupBtn.textContent = "Lookup PNR";
+      }
+    }
+
+    pnrForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      fetchTicket(pnrInput.value);
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    cancelTriggerBtn.addEventListener("click", () => {
+      confirmCancelBar.classList.remove("hidden");
+    });
+
+    cancelDismissBtn.addEventListener("click", () => {
+      confirmCancelBar.classList.add("hidden");
+    });
+
+    cancelConfirmBtn.addEventListener("click", async () => {
+      if (!currentPnr) return;
+      clearAlert();
+      cancelConfirmBtn.disabled = true;
+      cancelConfirmBtn.textContent = "Cancelling...";
+
+      try {
+        const res = await fetch(API_BASE + "/api/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pnr_number: currentPnr })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.error || "Unable to cancel ticket.", "error");
+          return;
+        }
+
+        await fetchTicket(currentPnr);
+        showAlert("Ticket " + currentPnr + " has been cancelled and seat " + data.seat_number + " is now available.", "success");
+      } catch (_err) {
+        showAlert("Network error while cancelling ticket.", "error");
+      } finally {
+        cancelConfirmBtn.disabled = false;
+        cancelConfirmBtn.textContent = "Confirm Cancellation";
+      }
+    });
+
+    syncNavbar();
+
+    const urlPnr = new URLSearchParams(window.location.search).get("pnr");
+    if (urlPnr) {
+      fetchTicket(urlPnr);
+    }
+  </script>
+</body>
+</html>

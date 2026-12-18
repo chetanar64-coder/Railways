@@ -1,0 +1,6 @@
+{
+  "name": "Railways & Bus Booking System",
+  "description": "Flask and SQLite3 backend for a Railways & Bus Booking System with transactional seat reservation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

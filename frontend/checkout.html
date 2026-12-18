@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Preview &amp; UPI Payment · RailConnect</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #d8dee6;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --green-ink: #166534;
+      --amber-bg: #fef3c7;
+      --amber-ink: #92400e;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --red-ink: #991b1b;
+      --radius: 10px;
+      --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 0;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .user-label {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .btn-success {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #d1fae5;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 0 0 22px;
+      font-size: 0.9375rem;
+      color: var(--ink-muted);
+    }
+
+    .stepper {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .step-pill {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .step-pill.done {
+      border-color: var(--green-border);
+      color: var(--green-ink);
+      background: var(--green-bg);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+
+    .status-badge.paid {
+      background: var(--green-bg);
+      color: var(--green-ink);
+    }
+
+    .status-badge.expired {
+      background: var(--red-bg);
+      color: var(--red-ink);
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .detail-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 0.975rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .fare-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      margin-bottom: 20px;
+    }
+
+    .fare-amount {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 12px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .alert-success {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-muted);
+      margin-bottom: 18px;
+    }
+
+    .qr-box {
+      width: 208px;
+      height: 208px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .poll-note {
+      margin: 14px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .preview-grid,
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="search.html">RailConnect</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="search.html">Search Trains</a>
+        <a href="my-bookings.html">My Bookings</a>
+        <a href="ticket.html">Ticket / PNR</a>
+        <a href="admin.html" id="nav-admin" class="hidden">Admin</a>
+      </nav>
+      <div class="topbar-actions">
+        <span id="nav-user" class="user-label hidden"></span>
+        <button type="button" id="logout-btn" class="btn btn-outline hidden">Logout</button>
+        <a href="index.html" id="signin-link" class="btn btn-outline hidden">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Review &amp; Checkout</h1>
+    <p class="page-subtitle">Verify your passenger details before booking your seat and completing UPI payment.</p>
+
+    <div class="stepper">
+      <div id="step-1-pill" class="step-pill active">1. Preview Passenger Details</div>
+      <div id="step-2-pill" class="step-pill">2. UPI Payment &amp; Ticket</div>
+    </div>
+
+    <div id="checkout-alert" class="alert hidden" role="alert"></div>
+
+    <section id="empty-draft" class="card hidden">
+      <h2 class="card-title" style="margin-bottom: 8px;">No pending booking found</h2>
+      <p style="margin: 0 0 16px; color: var(--ink-muted);">Please select a train, seat, and enter passenger details first.</p>
+      <a href="search.html" class="btn btn-primary">Back to Train Search</a>
+    </section>
+
+    <section id="preview-card" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Passenger &amp; Journey Preview</h2>
+        <span style="font-size: 0.85rem; color: var(--ink-muted);">Step 1 of 2</span>
+      </div>
+
+      <div class="preview-grid">
+        <div>
+          <div class="detail-label">Route</div>
+          <div id="p-route" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Travel Date &amp; Departure</div>
+          <div id="p-schedule" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Selected Seat</div>
+          <div id="p-seat" class="detail-value" style="font-family: var(--font-mono);"></div>
+        </div>
+        <div>
+          <div class="detail-label">Passenger Name</div>
+          <div id="p-name" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Age &amp; Gender</div>
+          <div id="p-age-gender" class="detail-value"></div>
+        </div>
+        <div>
+          <div class="detail-label">Booked By</div>
+          <div id="p-user" class="detail-value"></div>
+        </div>
+      </div>
+
+      <div class="fare-banner">
+        <span style="font-weight: 600;">Total Ticket Fare</span>
+        <span id="p-fare" class="fare-amount"></span>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="edit-details-btn" class="btn btn-outline">Edit Details</button>
+        <button type="button" id="proceed-pay-btn" class="btn btn-primary">Proceed to Booking &amp; Pay</button>
+      </div>
+    </section>
+
+    <section id="payment-card" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Complete UPI Payment</h2>
+          <div style="font-size: 0.875rem; color: var(--ink-muted); margin-top: 2px;">
+            PNR: <strong id="pay-pnr" style="font-family: var(--font-mono);"></strong> ·
+            Amount: <strong id="pay-amount" style="font-family: var(--font-mono);"></strong>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="pay-countdown" class="timer-pill">05:00</span>
+          <span id="pay-status-badge" class="status-badge">PENDING</span>
+        </div>
+      </div>
+
+      <div id="pay-gateway-note" class="alert alert-info hidden"></div>
+
+      <div class="qr-panel">
+        <div id="upi-qr-box" class="qr-box"></div>
+        <div style="font-size: 0.85rem; color: var(--ink-muted); text-align: center;">
+          Scan with GPay, PhonePe, Paytm, or any UPI app<br />
+          Payee: <strong id="pay-payee-name"></strong> (<code id="pay-vpa"></code>)
+        </div>
+      </div>
+
+      <div class="pay-actions">
+        <a id="upi-intent-link" href="#" class="btn btn-primary btn-full">Pay via UPI App (upi://pay)</a>
+        <div id="manual-utr-box" class="hidden" style="padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted);">
+          <label for="utr-input" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--ink);">
+            Already paid in your UPI app? Enter 12-digit UTR / Ref No.
+          </label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="utr-input" placeholder="e.g. 425612345678" maxlength="30" style="flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: var(--font-mono); font-size: 0.9rem;" />
+            <button type="button" id="confirm-utr-btn" class="btn btn-primary" style="white-space: nowrap;">Verify &amp; Get Ticket</button>
+          </div>
+        </div>
+        <button type="button" id="simulate-pay-btn" class="btn btn-success btn-full hidden">Simulate / Test Payment Confirmation</button>
+        <a id="view-ticket-later" href="search.html" class="btn btn-outline btn-full">Cancel &amp; Back to Search</a>
+      </div>
+
+      <p id="pay-poll-text" class="poll-note">Waiting for real-time webhook confirmation...</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const API_BASE =
+      window.location.protocol === "file:" ||
+      ((window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+        window.location.port &&
+        window.location.port !== "5000")
+        ? "http://127.0.0.1:5000"
+        : "";
+
+    const navUser = document.getElementById("nav-user");
+    const navAdmin = document.getElementById("nav-admin");
+    const logoutBtn = document.getElementById("logout-btn");
+    const signinLink = document.getElementById("signin-link");
+
+    const userName = sessionStorage.getItem("name");
+    const userRole = sessionStorage.getItem("role");
+    if (userName) {
+      navUser.textContent = userName + " · " + (userRole || "Passenger");
+      navUser.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      if (userRole === "Admin") navAdmin.classList.remove("hidden");
+    } else {
+      signinLink.classList.remove("hidden");
+    }
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    });
+
+    const alertBox = document.getElementById("checkout-alert");
+    const emptyDraft = document.getElementById("empty-draft");
+    const previewCard = document.getElementById("preview-card");
+    const paymentCard = document.getElementById("payment-card");
+    const step1Pill = document.getElementById("step-1-pill");
+    const step2Pill = document.getElementById("step-2-pill");
+
+    let pendingDraft = null;
+    let activePnr = null;
+    let pollTimer = null;
+    let countdownTimer = null;
+
+    function showAlert(message, type = "error") {
+      alertBox.textContent = message;
+      alertBox.className = "alert alert-" + type;
+    }
+
+    function clearAlert() {
+      alertBox.className = "alert hidden";
+      alertBox.textContent = "";
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    function renderUpiQr(upiUri) {
+      const qrBox = document.getElementById("upi-qr-box");
+      qrBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+          text: upiUri,
+          width: 186,
+          height: 186,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        const img = document.createElement("img");
+        img.alt = "UPI QR Code";
+        img.width = 186;
+        img.height = 186;
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=186x186&data=" + encodeURIComponent(upiUri);
+        qrBox.appendChild(img);
+      }
+    }
+
+    function handlePaymentExpired() {
+      stopPolling();
+      sessionStorage.removeItem("pendingBooking");
+      const badge = document.getElementById("pay-status-badge");
+      badge.textContent = "EXPIRED";
+      badge.classList.add("expired");
+      document.getElementById("pay-countdown").textContent = "00:00";
+      document.getElementById("upi-intent-link").classList.add("hidden");
+      const cl = document.getElementById("youpi-checkout-link");
+      if (cl) cl.classList.add("hidden");
+      document.getElementById("simulate-pay-btn").disabled = true;
+      document.getElementById("confirm-utr-btn").disabled = true;
+      document.getElementById("utr-input").disabled = true;
+      document.getElementById("view-ticket-later").textContent = "Book Another Seat";
+      document.getElementById("view-ticket-later").href = "search.html";
+      document.getElementById("pay-poll-text").textContent =
+        "Payment window timed out. Your reserved seat has been released.";
+      showAlert("Payment timeout reached. The booking expired and the seat is now released.", "error");
+    }
+
+    function startCountdown(expiresAtIso, fallbackSeconds) {
+      const countdownEl = document.getElementById("pay-countdown");
+      const targetMs = expiresAtIso
+        ? Date.parse(expiresAtIso)
+        : Date.now() + (Number(fallbackSeconds || 300) * 1000);
+
+      function tick() {
+        const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+        const mins = String(Math.floor(diffSec / 60)).padStart(2, "0");
+        const secs = String(diffSec % 60).padStart(2, "0");
+        countdownEl.textContent = mins + ":" + secs;
+        if (diffSec <= 0) {
+          fetch(API_BASE + "/api/payments/status/" + encodeURIComponent(activePnr)).catch(() => {});
+          handlePaymentExpired();
+        }
+      }
+
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    let paymentCompleted = false;
+
+    async function handlePaymentSuccess(pnr, utr) {
+      if (paymentCompleted) return;
+      try {
+        // Strict Verify-Before-Return: confirm server-side before redirecting
+        const verifyRes = await fetch(API_BASE + "/api/payments/status/" + encodeURIComponent(pnr));
+        if (!verifyRes.ok) return;
+        const verifiedData = await verifyRes.json();
+        if (!verifiedData.verified || verifiedData.payment_status !== "PAID") {
+          return;
+        }
+        utr = verifiedData.payment_utr || utr;
+      } catch (_e) {
+        return;
+      }
+
+      paymentCompleted = true;
+      stopPolling();
+      sessionStorage.removeItem("pendingBooking");
+      const badge = document.getElementById("pay-status-badge");
+      badge.textContent = "PAID";
+      badge.classList.add("paid");
+      step2Pill.classList.remove("active");
+      step2Pill.classList.add("done");
+      showAlert("Payment verified! Redirecting to your confirmed ticket...", "success");
+      document.getElementById("pay-poll-text").textContent =
+        "Payment verified (UTR: " + (utr || "Verified") + "). Redirecting to your ticket...";
+      setTimeout(() => {
+        window.location.assign("ticket.html?pnr=" + encodeURIComponent(pnr));
+      }, 800);
+    }
+
+    function showPaymentStep(paymentData) {
+      activePnr = paymentData.pnr_number;
+      previewCard.classList.add("hidden");
+      paymentCard.classList.remove("hidden");
+      step1Pill.classList.remove("active");
+      step1Pill.classList.add("done");
+      step2Pill.classList.add("active");
+
+      document.getElementById("pay-pnr").textContent = paymentData.pnr_number;
+      document.getElementById("pay-amount").textContent = "₹" + Number(paymentData.amount).toFixed(2);
+      document.getElementById("pay-payee-name").textContent = paymentData.payee_name || "Railways";
+      document.getElementById("pay-vpa").textContent = paymentData.payee_vpa || "";
+      document.getElementById("upi-intent-link").href = paymentData.upi_intent || "#";
+
+      document.getElementById("simulate-pay-btn").classList.toggle("hidden", !paymentData.simulation_enabled);
+      document.getElementById("manual-utr-box").classList.toggle("hidden", !paymentData.manual_utr_enabled);
+
+      const gwNote = document.getElementById("pay-gateway-note");
+      if (paymentData.youpi_connected) {
+        gwNote.textContent = "YouPI-PG payment session ready (" + paymentData.payment_id + ").";
+        gwNote.classList.remove("hidden");
+      } else if (paymentData.youpi_error) {
+        gwNote.textContent = "Direct UPI QR mode (" + paymentData.youpi_error + ").";
+        gwNote.classList.remove("hidden");
+      }
+
+      renderUpiQr(paymentData.upi_intent);
+
+      if (paymentData.payment_status === "PAID") {
+        handlePaymentSuccess(activePnr, paymentData.payment_utr);
+        return;
+      }
+
+      stopPolling();
+      startCountdown(paymentData.payment_expires_at, paymentData.timeout_seconds);
+      pollTimer = setInterval(async () => {
+        if (!activePnr) return;
+        try {
+          const res = await fetch(API_BASE + "/api/payments/status/" + encodeURIComponent(activePnr));
+          if (!res.ok) return;
+          const st = await res.json();
+          if (st.payment_status === "PAID") {
+            handlePaymentSuccess(activePnr, st.payment_utr);
+          } else if (st.payment_status === "EXPIRED") {
+            handlePaymentExpired();
+          }
+        } catch (_e) {}
+      }, 2500);
+    }
+
+    try {
+      const raw = sessionStorage.getItem("pendingBooking");
+      if (raw) pendingDraft = JSON.parse(raw);
+    } catch (_e) {
+      pendingDraft = null;
+    }
+
+    if (!pendingDraft || !pendingDraft.route_id || !pendingDraft.seat_number) {
+      emptyDraft.classList.remove("hidden");
+    } else {
+      document.getElementById("p-route").textContent = pendingDraft.route_label;
+      document.getElementById("p-schedule").textContent = pendingDraft.travel_date + " · " + pendingDraft.departure_time;
+      document.getElementById("p-seat").textContent = pendingDraft.seat_number;
+      document.getElementById("p-name").textContent = pendingDraft.passenger_name;
+      document.getElementById("p-age-gender").textContent = pendingDraft.passenger_age + " yrs · " + pendingDraft.passenger_gender;
+      document.getElementById("p-user").textContent = userName || ("User #" + pendingDraft.user_id);
+      document.getElementById("p-fare").textContent = "₹" + Number(pendingDraft.fare).toFixed(2);
+      previewCard.classList.remove("hidden");
+    }
+
+    document.getElementById("edit-details-btn").addEventListener("click", () => {
+      window.location.href = "search.html";
+    });
+
+    document.getElementById("proceed-pay-btn").addEventListener("click", async () => {
+      if (!pendingDraft) return;
+      clearAlert();
+      const btn = document.getElementById("proceed-pay-btn");
+      btn.disabled = true;
+      btn.textContent = "Creating Booking...";
+
+      try {
+        const bookRes = await fetch(API_BASE + "/api/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: Number(pendingDraft.user_id),
+            route_id: Number(pendingDraft.route_id),
+            seat_number: pendingDraft.seat_number,
+            travel_date: pendingDraft.travel_date,
+            passenger_name: pendingDraft.passenger_name,
+            passenger_age: Number(pendingDraft.passenger_age),
+            passenger_gender: pendingDraft.passenger_gender
+          })
+        });
+        const bookData = await bookRes.json();
+        if (!bookRes.ok) {
+          showAlert(bookData.error || "Booking failed. Please go back and choose another seat.");
+          return;
+        }
+
+        btn.textContent = "Initializing UPI Payment...";
+        const payRes = await fetch(API_BASE + "/api/payments/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pnr_number: bookData.pnr_number })
+        });
+        const payData = await payRes.json();
+        if (!payRes.ok) {
+          showAlert(payData.error || "Could not create UPI payment session.");
+          return;
+        }
+
+        showPaymentStep(payData);
+      } catch (_e) {
+        showAlert("Network error while creating booking. Confirm backend/app.py is running.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Proceed to Booking & Pay";
+      }
+    });
+
+    document.getElementById("confirm-utr-btn").addEventListener("click", async () => {
+      if (!activePnr) return;
+      clearAlert();
+      const utrInput = document.getElementById("utr-input");
+      const utr = utrInput.value.trim();
+      if (!utr || utr.length < 6) {
+        showAlert("Please enter the 12-digit UPI UTR / Transaction Reference from your payment app.");
+        utrInput.focus();
+        return;
+      }
+      const btn = document.getElementById("confirm-utr-btn");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      try {
+        const res = await fetch(API_BASE + "/api/payments/confirm-utr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pnr_number: activePnr, utr })
+        });
+        const data = await res.json();
+        if (res.ok && data.paymentStatus === "PAID") {
+          handlePaymentSuccess(activePnr, data.utr || utr);
+        } else if (res.status === 409 && data.paymentStatus === "EXPIRED") {
+          handlePaymentExpired();
+        } else {
+          showAlert(data.error || "Could not verify UTR.");
+        }
+      } catch (_e) {
+        showAlert("Network error while verifying UTR.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Get Ticket";
+      }
+    });
+
+    document.getElementById("simulate-pay-btn").addEventListener("click", async () => {
+      if (!activePnr) return;
+      const btn = document.getElementById("simulate-pay-btn");
+      btn.disabled = true;
+      btn.textContent = "Simulating Webhook...";
+      try {
+        const res = await fetch(API_BASE + "/api/payments/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pnr_number: activePnr })
+        });
+        const data = await res.json();
+        if (res.ok && data.paymentStatus === "PAID") {
+          handlePaymentSuccess(activePnr, data.utr);
+        } else {
+          showAlert(data.error || "Simulation failed.");
+        }
+      } catch (_e) {
+        showAlert("Network error during payment simulation.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simulate / Test Payment Confirmation";
+      }
+    });
+  </script>
+</body>
+</html>
